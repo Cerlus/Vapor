@@ -8,7 +8,7 @@ enum Theme {
     static let violet = Color(red: 0.66, green: 0.42, blue: 1.0)
     static let ink = LinearGradient(colors: [cyan, violet], startPoint: .topLeading, endPoint: .bottomTrailing)
     static let card = Color.white.opacity(0.055)
-    static let version = "0.1"
+    static let version = "0.2"
 }
 
 struct ContentView: View {
@@ -20,10 +20,8 @@ struct ContentView: View {
             HeaderBar()
             Divider().opacity(0.25)
             Group {
-                if !model.wineFound {
-                    NeedsWineView()
-                } else if !model.steamInstalled {
-                    SetupView()
+                if !model.setupComplete || model.showChecklist {
+                    SetupChecklistView()
                 } else {
                     LibraryView()
                 }

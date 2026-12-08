@@ -37,6 +37,9 @@ struct SettingsView: View {
                 Button("Reset launch options") { model.launchFlags = Defaults.launchFlags }
                 Toggle("Verbose Wine logs", isOn: $model.verboseLogs)
             }
+            Section("Setup") {
+                Button("Show setup checklist") { model.showChecklist = true }
+            }
             Section("Bottle") {
                 HStack {
                     Button("Show bottle in Finder") { NSWorkspace.shared.open(Paths.bottle) }

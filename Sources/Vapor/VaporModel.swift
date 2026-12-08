@@ -53,6 +53,7 @@ final class VaporModel: ObservableObject {
     }
 
     private func syncSteamStatus() {
+        if !setupComplete { refresh() }
         let running = Self.isWindowsSteamRunning()
         if running && (status == .idle) { status = .steamRunning }
         let starting = Date().timeIntervalSince(lastLaunch) < 90 // Steam can take a while to appear
@@ -208,6 +209,93 @@ final class VaporModel: ObservableObject {
         }
     }
 
+    // MARK: Setup assistant (first run)
+
+    var setupComplete: Bool { wineFound && steamInstalled }
+    /// Lets people reopen the checklist from Settings after setup.
+    @Published var showChecklist = false
+
+    static let brewPaths = ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]
+    var brewPath: String? { Self.brewPaths.first { FileManager.default.isExecutableFile(atPath: $0) } }
+    var hasHomebrew: Bool { brewPath != nil }
+
+    static var sikarugirCreatorURL: URL? {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return ["/Applications/Sikarugir Creator.app", "\(home)/Applications/Sikarugir Creator.app"]
+            .first { FileManager.default.fileExists(atPath: $0) }
+            .map { URL(fileURLWithPath: $0) }
+    }
+    var hasSikarugir: Bool { Self.sikarugirCreatorURL != nil }
+    var hasEngine: Bool { wineFound }
+
+    /// Installs Sikarugir Creator with Homebrew (the same three commands as the
+    /// manual setup), streaming output to the log.
+    func installSikarugir() {
+        guard let brew = brewPath else { return }
+        Task {
+            status = .working("Installing Sikarugir…")
+            let steps: [[String]] = [
+                ["tap", "sikarugir-app/sikarugir"],
+                ["trust", "--cask", "sikarugir-app/sikarugir/sikarugir"],
+                ["install", "--cask", "sikarugir-app/sikarugir/sikarugir"],
+            ]
+            for args in steps {
+                appendLog("$ brew \(args.joined(separator: " "))\n")
+                let code = await runTool(brew, args)
+                if code != 0 && args.first == "install" {
+                    status = .error("Sikarugir install failed (code \(code)). See log.")
+                    return
+                }
+            }
+            if let app = Self.sikarugirCreatorURL {
+                _ = await runTool("/usr/bin/xattr", ["-dr", "com.apple.quarantine", app.path])
+            }
+            status = .idle
+            appendLog("== Sikarugir installed\n")
+            objectWillChange.send()
+        }
+    }
+
+    func openSikarugirCreator() {
+        if let app = Self.sikarugirCreatorURL { NSWorkspace.shared.open(app) }
+    }
+
+    /// Runs a command-line tool (not Wine), streaming its output to the log.
+    private func runTool(_ path: String, _ args: [String]) async -> Int32 {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: path)
+        p.arguments = args
+        var env = ProcessInfo.processInfo.environment
+        env["NONINTERACTIVE"] = "1"
+        env["HOMEBREW_NO_ENV_HINTS"] = "1"
+        env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + (env["PATH"] ?? "/usr/bin:/bin")
+        p.environment = env
+        let out = Pipe(), input = Pipe()
+        p.standardOutput = out
+        p.standardError = out
+        p.standardInput = input
+        out.fileHandleForReading.readabilityHandler = { [weak self] h in
+            let data = h.availableData
+            guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
+            Task { @MainActor in self?.appendLog(text) }
+        }
+        return await withCheckedContinuation { (cont: CheckedContinuation<Int32, Never>) in
+            p.terminationHandler = { proc in
+                (proc.standardOutput as? Pipe)?.fileHandleForReading.readabilityHandler = nil
+                cont.resume(returning: proc.terminationStatus)
+            }
+            do {
+                try p.run()
+                // Answer "yes" to any Homebrew confirmation prompt.
+                input.fileHandleForWriting.write("y\ny\n".data(using: .utf8)!)
+                try? input.fileHandleForWriting.close()
+            } catch {
+                appendLog("!! Couldn't run \(path): \(error.localizedDescription)\n")
+                cont.resume(returning: -1)
+            }
+        }
+    }
+
     // MARK: Sikarugir wrapper mode
     // A Sikarugir engine only runs reliably with the environment its own
     // launcher builds, so in CX mode Vapor hands files to the wrapper app
@@ -288,7 +376,7 @@ final class VaporModel: ObservableObject {
         try? FileManager.default.removeItem(at: installer)
         try FileManager.default.moveItem(at: tmp, to: installer)
         status = .working("Installing Steam…")
-        runInWrapper(program: "/SteamSetup.exe", flags: "/S")
+        runInWrapper(program: "/SteamSetup.exe", flags: "/S", newInstance: true)
         for _ in 0..<300 { // wait up to 10 minutes
             if steamInstalled { break }
             try await Task.sleep(nanoseconds: 2_000_000_000)

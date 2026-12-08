@@ -27,7 +27,50 @@ for graphics. Vapor is the launcher on top.
 - [Homebrew](https://brew.sh)
 - ~10 GB free for Steam, plus space for your games
 
-## Setup (about 15 minutes)
+## Setup
+
+Vapor is built from source on your Mac (about a minute with `./run.sh`). There's no prebuilt download yet:
+it isn't notarized by Apple, so macOS would block an app from the internet. Building it yourself avoids that.
+
+Pick one of two ways to set up the engine and Steam. Both end in the same place.
+
+| | **Option A: Guided** (new in 0.2) | **Option B: Manual** |
+|---|---|---|
+| How | Vapor shows a 4-step checklist with a button for each step | You run each step yourself |
+| Terminal | Only to build Vapor | Homebrew commands + build |
+| Steam install | Silent, one click | Through the wrapper's Configure window |
+| Best for | Most people | Learning how it fits together, or if a button fails |
+
+### Before either option
+
+1. Install the Xcode Command Line Tools: `xcode-select --install`
+2. Install [Homebrew](https://brew.sh) (its installer asks for your password).
+3. Get and build Vapor:
+
+```bash
+git clone https://github.com/Cerlus/Vapor.git
+cd Vapor
+./run.sh
+```
+
+### Option A: Guided setup (recommended)
+
+Vapor opens on a **setup checklist**. Each step ticks itself off when Vapor detects it, and nothing is
+installed until you click.
+
+1. **Homebrew** — already done above. Vapor checks for it.
+2. **Sikarugir** — click **Install Sikarugir**. Vapor runs the same three Homebrew commands as Option B
+   (`brew tap` / `brew trust --cask` / `brew install --cask sikarugir-app/sikarugir/sikarugir`) and shows the output in the Log.
+3. **Engine wrapper** — click **Open Sikarugir Creator**, then: **+** → install the newest
+   **WS12WineSikarugir…** engine → **Update Wrapper** → **Create New Blank Wrapper** (any name).
+   This step stays in Sikarugir's own app on purpose: engine downloads are Sikarugir's job, and copying
+   its internals would break whenever it updates. Vapor spots the new wrapper within a few seconds.
+4. **Windows Steam** — click **Set Up Steam**. Vapor downloads Valve's official `SteamSetup.exe` and
+   installs it silently inside your wrapper.
+
+When all four are ticked, the checklist turns into your library. Click **Launch Steam**, sign in, and install games.
+
+### Option B: Manual setup
 
 **1. Install Sikarugir**
 
@@ -40,23 +83,20 @@ brew install --cask sikarugir-app/sikarugir/sikarugir
 **2. Create the engine wrapper** in *Sikarugir Creator*:
 1. Click **+** and install the newest **WS12WineSikarugir…** engine.
 2. Click **Update Wrapper**.
-3. **Create New Blank Wrapper** — name it anything (e.g. `VaporEngine`). It's saved in `~/Applications/Sikarugir/`.
+3. **Create New Blank Wrapper**, named anything (e.g. `VaporEngine`). It's saved in `~/Applications/Sikarugir/`.
 
 **3. Install Windows Steam into the wrapper**
-1. Download `SteamSetup.exe` from [store.steampowered.com/about](https://store.steampowered.com/about/) (choose the Windows installer).
+1. Download `SteamSetup.exe` from [store.steampowered.com/about](https://store.steampowered.com/about/) (the Windows installer).
 2. Open the wrapper's Configure window: `open ~/Applications/Sikarugir/VaporEngine.app/Contents/Configure.app`
 3. **Install Software → Choose Setup Executable →** pick `SteamSetup.exe` and click through.
 
-**4. Build and run Vapor**
+**4. Open Vapor** (`./run.sh`). It finds the wrapper automatically (the header shows **CX engine**).
 
-```bash
-git clone https://github.com/Cerlus/Vapor.git
-cd Vapor
-./run.sh
-```
+### Performance settings (both options)
 
-Vapor finds the wrapper automatically (header shows **CX engine**). Click **Launch Steam**, sign in,
-install games, and they appear in Vapor's library.
+Every time Vapor starts Steam it applies its tuned settings to your wrapper: Wine debug logging off,
+msync on, MoltenVK fast math, and your chosen graphics translator. Turn on **Settings → Show FPS overlay**
+to compare translators for a game.
 
 Tip: right-click Vapor in the Dock → *Options → Keep in Dock*.
 
@@ -91,6 +131,17 @@ Built by **ArchiusDev**, with help from Claude.
 Thanks to the [Wine](https://www.winehq.org) project, [CodeWeavers](https://www.codeweavers.com),
 [Sikarugir](https://github.com/Sikarugir-App/Sikarugir), [Gcenx](https://github.com/Gcenx),
 the DXMT and DXVK projects, and Apple's Game Porting Toolkit.
+
+## Changelog
+
+**0.2**
+- Guided setup checklist: Homebrew → Sikarugir (one-click install) → engine wrapper → Steam (one-click silent install)
+- FPS overlay toggle, performance settings applied on every launch
+- About window with credits; usernames hidden from paths and logs
+- Fixes for stale launchers and dropped Play clicks
+
+**0.1**
+- First release: library with art, Launch/Play/Stop, D3DMetal/DXMT/DXVK switch
 
 ## License
 
