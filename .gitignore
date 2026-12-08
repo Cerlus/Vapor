@@ -1,0 +1,9 @@
+# Build output (contains absolute paths from your machine)
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+# Local backups / machine-specific files
+*.bak
+.DS_Store
