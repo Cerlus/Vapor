@@ -13,6 +13,11 @@ final class VaporModel: ObservableObject {
     @Published var status: Status = .idle
     @Published var log: String = ""
     @Published var games: [SteamGame] = []
+    @Published var epicGames: [EpicGame] = []
+    @Published var epicSignedIn = false
+    /// The Epic game being downloaded, and Legendary's latest progress line.
+    @Published var epicInstalling: String?
+    @Published var epicProgress = ""
     @Published var winePath: String {
         didSet {
             UserDefaults.standard.set(winePath, forKey: "winePath")
@@ -42,6 +47,7 @@ final class VaporModel: ObservableObject {
                                                  withIntermediateDirectories: true)
         refresh()
         startWatching()
+        Task { await syncEpicLibraryIfStale() }
     }
 
     /// Polls every 3s for a running Windows steam.exe so status stays right
@@ -81,6 +87,7 @@ final class VaporModel: ObservableObject {
             winePath = found
         }
         games = SteamLibrary.installedGames()
+        refreshEpic()
         objectWillChange.send()
     }
 
@@ -261,7 +268,7 @@ final class VaporModel: ObservableObject {
     }
 
     /// Runs a command-line tool (not Wine), streaming its output to the log.
-    private func runTool(_ path: String, _ args: [String]) async -> Int32 {
+    func runTool(_ path: String, _ args: [String], onOutput: ((String) -> Void)? = nil) async -> Int32 {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = args
@@ -277,7 +284,7 @@ final class VaporModel: ObservableObject {
         out.fileHandleForReading.readabilityHandler = { [weak self] h in
             let data = h.availableData
             guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
-            Task { @MainActor in self?.appendLog(text) }
+            Task { @MainActor in self?.appendLog(text); onOutput?(text) }
         }
         return await withCheckedContinuation { (cont: CheckedContinuation<Int32, Never>) in
             p.terminationHandler = { proc in
@@ -310,7 +317,7 @@ final class VaporModel: ObservableObject {
     /// Points the wrapper at a Windows program (path relative to C:) with flags,
     /// re-seals its signature, and opens it. The wrapper's own launcher then runs
     /// the program with the environment the engine needs.
-    private func runInWrapper(program: String, flags: String, newInstance: Bool = false) {
+    func runInWrapper(program: String, flags: String, newInstance: Bool = false) {
         guard let app = wrapperApp else { return }
         let plistURL = URL(fileURLWithPath: app + "/Contents/Info.plist")
         do {
@@ -405,7 +412,7 @@ final class VaporModel: ObservableObject {
         return env
     }
 
-    private func makeProcess(_ args: [String], executable: String? = nil) -> Process {
+    func makeProcess(_ args: [String], executable: String? = nil) -> Process {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: executable ?? winePath)
         p.arguments = args

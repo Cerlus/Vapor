@@ -37,6 +37,23 @@ struct SettingsView: View {
                 Button("Reset launch options") { model.launchFlags = Defaults.launchFlags }
                 Toggle("Verbose Wine logs", isOn: $model.verboseLogs)
             }
+            Section("Epic Games") {
+                if let legendary = model.legendaryPath {
+                    Text("Legendary: " + (legendary as NSString).abbreviatingWithTildeInPath)
+                        .font(.caption).foregroundStyle(.secondary)
+                    if model.epicSignedIn {
+                        HStack {
+                            Button("Sync library") { model.syncEpic() }
+                            Button("Show Epic games folder") { model.showEpicFolder() }
+                            Button("Sign out", role: .destructive) { model.signOutEpic() }
+                        }
+                    } else {
+                        Text("Not signed in. Sign in from the library.").font(.caption).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("Set up Epic from the library (installs Legendary).").font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Section("Setup") {
                 Button("Show setup checklist") { model.showChecklist = true }
             }

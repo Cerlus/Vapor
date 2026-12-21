@@ -2,22 +2,24 @@
 
 Vapor is a small native macOS app (SwiftUI) that runs the **Windows version of Steam** through a free,
 CrossOver-based Wine engine and gives you a clean launcher: one click to start Steam, your installed
-Windows games with their art, and a Play button for each.
+Windows games with their art, and a Play button for each. Since 0.3 it can also bring in your
+**Epic Games** library (no Epic launcher needed).
 
 Vapor doesn't emulate anything itself. It drives a [Sikarugir](https://github.com/Sikarugir-App/Sikarugir)
 wrapper (free, open source, built from CodeWeavers' open CrossOver Wine sources) and Apple's D3DMetal
 for graphics. Vapor is the launcher on top.
 
-> Not affiliated with Valve, CodeWeavers, Apple or the Sikarugir project. No Steam or game files are included.
+> Not affiliated with Valve, Epic Games, CodeWeavers, Apple, Legendary or the Sikarugir project. No Steam or game files are included.
 
-<p align="center"><img src="docs/screenshots.png" alt="Vapor library and settings"></p>
+<p align="center"><img src="docs/screenshots.png" alt="Vapor library with Steam and Epic games, and Settings"></p>
 
 ## What works / what doesn't
 
 - ✅ Windows Steam login, store and library; one-click Launch and Play
+- ✅ Epic Games: sign in, install and play Windows versions of your Epic games (new in 0.3)
 - ✅ Many DirectX 11 games (tested on an M3 MacBook Pro)
 - ⚙️ Graphics translator per your games: **D3DMetal**, **DXMT** or **DXVK** (Settings)
-- ❌ Games with kernel anti-cheat (most competitive multiplayer)
+- ❌ Games with kernel anti-cheat (most competitive multiplayer, Fortnite included)
 - ⚠️ Some games need tweaks — see [Troubleshooting](#troubleshooting)
 
 ## Requirements
@@ -100,6 +102,30 @@ to compare translators for a game.
 
 Tip: right-click Vapor in the Dock → *Options → Keep in Dock*.
 
+## Epic Games (optional)
+
+Vapor doesn't run Epic's own launcher under Wine (its web-based UI is fragile there). Instead it uses
+[Legendary](https://github.com/derrod/legendary), a free, open-source Epic client that runs natively on
+your Mac. Only the game itself goes through the Wine engine, with the same graphics settings as your Steam games.
+
+1. In your library, under **Epic Games**, click **Install Legendary** (runs `brew install pipx` and
+   `pipx install legendary-gl`).
+2. Click **Open sign-in page** and log in to Epic in your browser. The page then shows a short bit of text
+   containing `"authorizationCode"`. Copy it (the code alone or the whole text), paste it into Vapor and
+   click **Sign in**. Codes expire after a few minutes, so paste it right away. Vapor never sees your password.
+3. Your owned games appear under **Not installed**. Click **Install** to download the Windows version into
+   `C:\Epic Games` inside your wrapper, then **Play**.
+
+**Tested so far** (M3 MacBook Pro, D3DMetal):
+
+| Game | Result |
+|---|---|
+| Control | Runs well with ray tracing off (ray tracing is too heavy through translation) |
+| Tiny Tina's Wonderlands | Playable: ~60 FPS on Low, 30–40 on Medium; online works |
+
+Online games get a fresh Epic login token each launch, as the official launcher would pass. Sign out or
+re-sync from **Settings → Epic Games**. To uninstall a game for now, run `legendary uninstall <name>` in Terminal.
+
 ## Troubleshooting
 
 - **Steam window is black** — you're on a stock WineHQ engine. Use the Sikarugir wrapper (Setup step 2).
@@ -119,6 +145,7 @@ Tip: right-click Vapor in the Dock → *Options → Keep in Dock*.
 |---|---|
 | Vapor (this repo) | SwiftUI launcher: library, Launch/Play/Stop, settings |
 | Sikarugir wrapper | Runs Wine with the right environment; Vapor sets its program and options, then opens it |
+| Legendary | Signs in to Epic, downloads Epic games and builds their launch command |
 | Wine (CrossOver sources) | Runs the Windows Steam client and games |
 | D3DMetal / DXMT / DXVK | Translate DirectX to Metal |
 
@@ -129,10 +156,15 @@ upstream Wine, so the Sikarugir engine is recommended.
 
 Built by **ArchiusDev**, with help from Claude.
 Thanks to the [Wine](https://www.winehq.org) project, [CodeWeavers](https://www.codeweavers.com),
-[Sikarugir](https://github.com/Sikarugir-App/Sikarugir), [Gcenx](https://github.com/Gcenx),
+[Sikarugir](https://github.com/Sikarugir-App/Sikarugir), [Legendary](https://github.com/derrod/legendary), [Gcenx](https://github.com/Gcenx),
 the DXMT and DXVK projects, and Apple's Game Porting Toolkit.
 
 ## Changelog
+
+**0.3**
+- Epic Games support through Legendary: one-click install, sign-in, library sync, install with progress, Play
+- One library for both stores, with STEAM / EPIC badges on each game
+- Tested with Control and Tiny Tina's Wonderlands
 
 **0.2**
 - Guided setup checklist: Homebrew → Sikarugir (one-click install) → engine wrapper → Steam (one-click silent install)
