@@ -64,7 +64,7 @@ struct SetupChecklistView: View {
                     .controlSize(.large)
                 }
 
-                Text("Prefer doing it yourself? The README's Manual setup covers the same steps.")
+                Text("Prefer doing it yourself? The README's Manual setup covers the same steps. Epic Games is optional and is set up from your library afterwards.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .padding(.top, 4)
