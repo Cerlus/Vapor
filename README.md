@@ -116,12 +116,23 @@ your Mac. Only the game itself goes through the Wine engine, with the same graph
 3. Your owned games appear under **Not installed**. Click **Install** to download the Windows version into
    `C:\Epic Games` inside your wrapper, then **Play**.
 
-**Tested so far** (M3 MacBook Pro, D3DMetal):
+### Tested games and settings
 
-| Game | Result |
-|---|---|
-| Control | Runs well with ray tracing off (ray tracing is too heavy through translation) |
-| Tiny Tina's Wonderlands | Playable: ~60 FPS on Low, 30–40 on Medium; online works |
+Tested on an M3 MacBook Pro with the D3DMetal translator:
+
+| Game | Result | Settings that worked |
+|---|---|---|
+| Control | Plays well with ray tracing off; laggy and blurry with it on | Turn ray tracing **off** |
+| Tiny Tina's Wonderlands | Low: just under 60 FPS · Medium: 30–40 · High: 17 · Ultra: 10 | Use **Low** or **Medium** |
+
+Online play hasn't been tested yet.
+
+If a game runs slowly, these are worth trying (general suggestions, not tested on the games above):
+
+- Lower shadows and volumetric effects first, then resolution or render scale.
+- Turn on the game's upscaler (such as FSR) if it has one.
+- Plug in your MacBook and turn off Low Power Mode.
+- Use **Settings → Show FPS overlay** to compare changes. It applies the next time a game starts.
 
 Online games get a fresh Epic login token each launch, as the official launcher would pass. Sign out or
 re-sync from **Settings → Epic Games**. To uninstall a game for now, run `legendary uninstall <name>` in Terminal.
