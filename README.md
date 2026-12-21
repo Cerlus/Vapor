@@ -11,7 +11,7 @@ for graphics. Vapor is the launcher on top.
 
 > Not affiliated with Valve, Epic Games, CodeWeavers, Apple, Legendary or the Sikarugir project. No Steam or game files are included.
 
-<p align="center"><img src="docs/screenshots.png" alt="Vapor library and settings"></p>
+<p align="center"><img src="docs/screenshots.png" alt="Vapor library with Steam and Epic games, and Settings"></p>
 
 ## What works / what doesn't
 
@@ -116,6 +116,13 @@ your Mac. Only the game itself goes through the Wine engine, with the same graph
 3. Your owned games appear under **Not installed**. Click **Install** to download the Windows version into
    `C:\Epic Games` inside your wrapper, then **Play**.
 
+**Tested so far** (M3 MacBook Pro, D3DMetal):
+
+| Game | Result |
+|---|---|
+| Control | Runs well with ray tracing off (ray tracing is too heavy through translation) |
+| Tiny Tina's Wonderlands | Playable: ~60 FPS on Low, 30–40 on Medium; online works |
+
 Online games get a fresh Epic login token each launch, as the official launcher would pass. Sign out or
 re-sync from **Settings → Epic Games**. To uninstall a game for now, run `legendary uninstall <name>` in Terminal.
 
@@ -157,6 +164,7 @@ the DXMT and DXVK projects, and Apple's Game Porting Toolkit.
 **0.3**
 - Epic Games support through Legendary: one-click install, sign-in, library sync, install with progress, Play
 - One library for both stores, with STEAM / EPIC badges on each game
+- Tested with Control and Tiny Tina's Wonderlands
 
 **0.2**
 - Guided setup checklist: Homebrew → Sikarugir (one-click install) → engine wrapper → Steam (one-click silent install)
